@@ -2,6 +2,8 @@
 
 ## Status
 Accepted. Retrospective — recorded during the November 2026 audit.
+Partly superseded by [ADR-0010](0010-optional-cloud-llm-assistant.md) (proposed): the
+analysis core remains offline; one optional assistant module may call a cloud model.
 
 ## Context
 The original brief imposed a hard constraint: no paid LLM API, API key, cloud
