@@ -26,7 +26,7 @@ Stated plainly, because the documentation elsewhere depends on this being
 honest.
 
 **What is solid.** The analytical core is well covered and well separated:
-**345 tests**, a `driftguard` package that imports no UI code and can be
+**408 tests**, a `driftguard` package that imports no UI code and can be
 driven headlessly, COCOMO II with published constants and no fabricated
 calibration, and an evaluation layer that detects and reports leakage in its
 own results rather than publishing the flattering number. Measured throughput
@@ -49,6 +49,15 @@ reproduces the environment the tests were verified against
 ([ADR-0006](docs/adr/0006-continuous-integration.md)). One new finding is open
 and unfixed: CSV exports do not neutralise formula-leading cells (audit §7.6).
 
+**Pending sign-off.** The optional [AI assistant](#ai-assistant-optional) is
+on this branch under [ADR-0010](docs/adr/0010-optional-cloud-llm-assistant.md),
+whose status is **Proposed**: it relaxes the offline-first constraint from the
+original brief and needs agreement from both team members before it is
+accepted. It is off unless someone supplies an API key, the analysis path stays
+entirely offline either way, and network access is confined to a single module
+(`agent/providers.py`) which CI enforces. Treat it as unreviewed until the ADR
+is signed off.
+
 **What it has been validated on.** One synthetic project. DriftGuard is a
 demonstrated method with a worked example — **not** a product validated
 against real project data. The keyword lexicon is domain-specific and would
@@ -59,10 +68,15 @@ project could be claimed at all.
 
 ## Cost constraint
 
-DriftGuard runs entirely on your machine. There is **no LLM API, no API key,
-no cloud database and no paid hosting** anywhere in its execution path. Text
+DriftGuard's analysis runs entirely on your machine. There is **no LLM API,
+no API key, no cloud database and no paid hosting** in the analysis path. Text
 matching and classification use scikit-learn's TF-IDF and logistic regression
 locally. The only cost is CPU time.
+
+The one exception is opt-in: the **AI assistant** page (below) calls Claude or
+Gemini, but only after you supply your own API key and press a button on that
+page. Leave it unused and DriftGuard behaves exactly as before
+([ADR-0010](docs/adr/0010-optional-cloud-llm-assistant.md)).
 
 ---
 
@@ -184,6 +198,57 @@ application says so instead of producing a number.
     clearly marked as synthetic throughout.
 14. **Track scope history** within a session and compare any two readings.
 15. **Export** a professional PDF report, a Markdown report, and CSVs.
+
+---
+
+## AI assistant (optional)
+
+A dashboard page that uses a cloud language model, Claude or Gemini, for three
+jobs:
+
+| Tab | What it does | What it never does |
+|---|---|---|
+| **Ticket review** | Reads every ticket against the whole baseline and suggests a class with a one-line reason. Shows where it disagrees with the current class. | Change a class. A suggestion applies only when you tick it and press Apply, as an ordinary reviewer correction. |
+| **Ask a what-if** | Answers questions such as "What if we drop T-304?" by calling DriftGuard's own functions, including a calculator that re-runs the full analysis. The tool calls are shown. | Compute a figure itself, or change the project. |
+| **Sponsor memo** | Writes a one-page decision memo around a facts pack DriftGuard computed. Downloadable as Markdown. | Choose an option for the sponsor. |
+
+Every figure in an answer or memo is checked against the numbers DriftGuard
+computed; any figure that does not match is flagged on screen as one the model
+produced itself.
+
+**Setup (once, by whoever runs DriftGuard).** No extra packages: the assistant
+uses Python's standard library. People using the dashboard never see a key or
+choose a model; it is configured on the server:
+
+1. Get a key: [aistudio.google.com](https://aistudio.google.com) (Gemini, free
+   tier) or [console.anthropic.com](https://console.anthropic.com) (Claude, pay
+   as you go).
+2. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and
+   paste the key. That file is git-ignored, so the key never reaches the
+   repository. On Streamlit Community Cloud, paste the same `[ai]` block into
+   the app's Secrets settings instead.
+
+   ```toml
+   [ai]
+   provider = "gemini"        # or "anthropic"
+   api_key = "..."
+   ```
+3. Restart DriftGuard. Until a key is configured, the page explains how to set
+   it up and sends nothing anywhere.
+
+Environment variables work too (`GEMINI_API_KEY` or `ANTHROPIC_API_KEY`, with
+optional `DRIFTGUARD_AI_PROVIDER` and `DRIFTGUARD_AI_MODEL`). Because one key
+serves everyone who can open the dashboard, requests are capped per hour
+across all users (default 100; set `max_requests_per_hour` to change it).
+
+**Privacy.** Using the page sends requirement and ticket text to the provider
+you choose. Emails and phone numbers are masked first by default. Do not use it
+with data that must not leave your machine; the rest of DriftGuard still runs
+fully offline.
+
+**Caveat on accuracy.** The bundled sample tickets state their own class in
+their wording, so any classifier, AI included, scores well on them. Judge the
+assistant on real tickets.
 
 ---
 
@@ -460,8 +525,16 @@ DriftGuard/
 │   ├── sidebar.py               Control panel, project switching, generator
 │   ├── state.py                 Session state and project management
 │   ├── welcome.py               Landing screen
-│   └── pages/                   One module per section
-└── tests/                       300 tests
+│   └── pages/                   One module per section (assistant.py = AI page)
+├── agent/                       Optional AI assistant (ADR-0010) — off until used
+│   ├── providers.py             Claude / Gemini over stdlib HTTP — the ONLY network code
+│   ├── config.py                Server-side provider, model, key and hourly cap
+│   ├── tools.py                 Read-only tools + what-if calculator over run_analysis
+│   ├── loop.py                  Tool-using question answerer
+│   ├── review.py                Second-opinion ticket classification, validated
+│   ├── report.py                Sponsor memo from a computed facts pack
+│   └── guard.py                 PII masking, output sanitising, figure checking
+└── tests/                       Test suite (test_agent.py covers the assistant)
 ```
 
 All analysis lives in the package, not the dashboard, so every number shown in
@@ -506,10 +579,12 @@ scale, and the churn-based REVL adds rework on top.
 
 ## Testing
 
-300 tests covering the drift calculations and COCOMO II formulas as required,
+408 tests covering the drift calculations and COCOMO II formulas as required,
 plus loading, validation, matching, classification, overrides, metrics,
 nested validation, sensitivity analysis, scenario costing, the synthetic
 generator, the project store, report generation and the presentation helpers.
+43 of those cover the optional AI assistant, which is exercised against a
+stub transport so the suite makes no network call.
 
 ```bash
 python -m pytest tests -v

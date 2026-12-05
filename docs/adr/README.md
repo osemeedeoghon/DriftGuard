@@ -24,6 +24,7 @@ Two kinds live here:
 | 0007 | SQLite for optional durable persistence | Proposed | P1.7 |
 | 0008 | Repository pattern for the project store | Proposed | P1.7 |
 | 0009 | Append-only audit events | Proposed | P1.7 |
+| [0010](0010-optional-cloud-llm-assistant.md) | Optional cloud language-model assistant (supersedes 0003 in part) | **Proposed** | — |
 
 ## Format
 

@@ -137,7 +137,7 @@ def render() -> AnalysisSettings:
     )
     st.markdown(
         "<div style='font-size:0.7rem;color:#64748b;margin:0.55rem 0 0.9rem 0'>"
-        "Runs fully offline · no LLM API, cloud database or paid service</div>",
+        "Analysis runs fully offline · the AI assistant is the only cloud feature</div>",
         unsafe_allow_html=True,
     )
 

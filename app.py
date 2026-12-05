@@ -22,6 +22,7 @@ from driftguard.pipeline import prepare_training_data, run_analysis  # noqa: E40
 
 from ui import components as ui, sidebar, state, theme, welcome  # noqa: E402
 from ui.pages import (  # noqa: E402
+    assistant,
     datasets,
     drift_analysis,
     feature_analysis,
@@ -35,7 +36,8 @@ from ui.pages import (  # noqa: E402
 
 #: Section order. The eight established sections, plus "Scenarios" for the
 #: sensitivity and what-if analysis. "Ticket review" carries the
-#: human-in-the-loop correction workflow.
+#: human-in-the-loop correction workflow. "AI assistant" is optional and makes
+#: no network call until someone supplies a key and runs it (ADR-0010).
 PAGES = {
     "Executive overview": overview.render,
     "Dataset explorer": datasets.render,
@@ -44,6 +46,7 @@ PAGES = {
     "Model performance": performance.render,
     "Feature-level analysis": feature_analysis.render,
     "Ticket review": review.render,
+    "AI assistant": assistant.render,
     "Reports and export": reports.render,
     "Methodology and about": methodology.render,
 }

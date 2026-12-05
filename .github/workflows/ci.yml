@@ -85,3 +85,13 @@ jobs:
             exit 1
           fi
           echo "No network client found in driftguard/, ui/ or app.py."
+
+      - name: Assert the AI assistant's network access stays in one module
+        # ADR-0010: the optional assistant may call a cloud model, but only
+        # agent/providers.py may import a network library.
+        run: |
+          if grep -rnE "^\s*(import|from) (urllib|http|requests|httpx|aiohttp|socket|openai|anthropic|google)" agent/ --include=*.py | grep -v "^agent/providers.py:"; then
+            echo "::error::Network code outside agent/providers.py. See docs/adr/0010-optional-cloud-llm-assistant.md"
+            exit 1
+          fi
+          echo "Network access confined to agent/providers.py."
