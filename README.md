@@ -26,7 +26,7 @@ Stated plainly, because the documentation elsewhere depends on this being
 honest.
 
 **What is solid.** The analytical core is well covered and well separated:
-**345 tests**, a `driftguard` package that imports no UI code and can be
+**408 tests**, a `driftguard` package that imports no UI code and can be
 driven headlessly, COCOMO II with published constants and no fabricated
 calibration, and an evaluation layer that detects and reports leakage in its
 own results rather than publishing the flattering number. Measured throughput
@@ -48,6 +48,15 @@ on the upload path. The suite runs in CI on every push across Python 3.11,
 reproduces the environment the tests were verified against
 ([ADR-0006](docs/adr/0006-continuous-integration.md)). One new finding is open
 and unfixed: CSV exports do not neutralise formula-leading cells (audit §7.6).
+
+**Pending sign-off.** The optional [AI assistant](#ai-assistant-optional) is
+on this branch under [ADR-0010](docs/adr/0010-optional-cloud-llm-assistant.md),
+whose status is **Proposed**: it relaxes the offline-first constraint from the
+original brief and needs agreement from both team members before it is
+accepted. It is off unless someone supplies an API key, the analysis path stays
+entirely offline either way, and network access is confined to a single module
+(`agent/providers.py`) which CI enforces. Treat it as unreviewed until the ADR
+is signed off.
 
 **What it has been validated on.** One synthetic project. DriftGuard is a
 demonstrated method with a worked example — **not** a product validated
@@ -570,10 +579,12 @@ scale, and the churn-based REVL adds rework on top.
 
 ## Testing
 
-300 tests covering the drift calculations and COCOMO II formulas as required,
+408 tests covering the drift calculations and COCOMO II formulas as required,
 plus loading, validation, matching, classification, overrides, metrics,
 nested validation, sensitivity analysis, scenario costing, the synthetic
 generator, the project store, report generation and the presentation helpers.
+43 of those cover the optional AI assistant, which is exercised against a
+stub transport so the suite makes no network call.
 
 ```bash
 python -m pytest tests -v

@@ -17,7 +17,13 @@ htmlcov/
 .DS_Store
 
 # Streamlit
+# Holds the AI assistant's API key when one is configured. The committed
+# template is .streamlit/secrets.toml.example; the real file never goes in.
 .streamlit/secrets.toml
+
+# Personal timing/benchmark script that reads the secrets file. Deliberately
+# not part of the repository (ADR-0010 integration, Dec 2026).
+check_ai.py
 
 # Local tooling config: contains machine-specific interpreter paths.
 # Use ./run.sh to launch, which finds a working interpreter itself.
