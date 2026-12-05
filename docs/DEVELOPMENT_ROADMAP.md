@@ -105,7 +105,7 @@ built on top of these.
 | P0.5 | ADR-0005 escaping policy, ADR-0006 CI | `docs/adr/` | DR-03 | ✅ **Done** |
 | P0.6 | **New.** Neutralise formula-leading cells in CSV exports (finding S-4) | `driftguard/reporting.py`, `driftguard/data.py` | A cell beginning `=`, `+`, `-` or `@` is exported inert; regression test | ⬜ |
 
-**Exit:** 300 tests + new regressions green in CI. **Estimate [A]:** 1 day.
+**Exit:** the 300 tests that existed when P0 opened, plus new regressions, green in CI. **Estimate [A]:** 1 day.
 
 **Progress (20 Nov 2026).** P0.1–P0.5 implemented and verified. Suite went
 300 → **365 passing**; the original 300 pass unmodified throughout. P0.6 was
@@ -116,6 +116,16 @@ Dependency pinning is exact on *direct* dependencies only; transitive
 dependencies remain unconstrained, so builds are substantially rather than
 perfectly reproducible. A lockfile is the eventual answer and is recorded in
 [ADR-0006](adr/0006-continuous-integration.md) as a future supersession.
+
+**Out-of-roadmap work in flight (5 Dec 2026).** An optional AI assistant by
+Aryan Sanjay Deshmukh is on the `ai-assistant` branch, pull request #1, taking
+the suite to **408 passing** (the 365 above unmodified, plus 43 new). It was
+not planned in this roadmap: it arrived as teammate work and relaxes the
+offline-first constraint, so [ADR-0010](adr/0010-optional-cloud-llm-assistant.md)
+is held at **Proposed** pending sign-off from both team members, and the
+branch is deliberately unmerged. It does not change any P0–P8 item: the
+analysis core, its arithmetic and its offline guarantee are untouched, and CI
+gained a second job confining network access to `agent/providers.py`.
 
 ---
 

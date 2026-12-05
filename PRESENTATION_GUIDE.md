@@ -45,8 +45,8 @@ database and no paid hosting anywhere in its execution path.
 | | |
 |---|---|
 | **Scale** | ~13,600 lines across 33 modules |
-| **Tests** | **300**, pytest |
-| **Sections** | 9 |
+| **Tests** | **408**, pytest |
+| **Sections** | 10 (the tenth, the AI assistant, is optional and pending sign-off) |
 | **Launch** | `./run.sh` |
 | **Scope** | One project at a time, English-language tickets |
 
@@ -104,7 +104,7 @@ DriftGuard/
 │   ├── charts.py               Chart builders, each with a table view
 │   ├── sidebar.py / state.py / welcome.py
 │   └── pages/                  One module per section
-└── tests/                      300 tests
+└── tests/                      408 tests
 ```
 
 **The separation is load-bearing.** Every number the dashboard displays can be
@@ -116,9 +116,17 @@ result = pipeline.run_analysis(data.sample_baseline(), data.sample_tickets())
 print(f"SDI {result.drift.sdi:+.1%}")
 ```
 
-**Nine sections:** Executive overview · Dataset explorer · Scope drift analysis
+**Ten sections:** Executive overview · Dataset explorer · Scope drift analysis
 · Scenarios · Model performance · Feature-level analysis · Ticket review ·
-Reports and export · Methodology and about.
+**AI assistant** · Reports and export · Methodology and about.
+
+The **AI assistant** is optional, written by Aryan Sanjay Deshmukh, and sits
+behind [ADR-0010](docs/adr/0010-optional-cloud-llm-assistant.md), whose status
+is **Proposed**. It is the one part of DriftGuard that is not offline, it does
+nothing until someone supplies an API key, and it is **not part of the
+demonstration sequence below** until the ADR is signed off. If you do show it,
+say plainly that it is unreviewed and that the bundled sample tickets state
+their own class in their wording, so any classifier scores well on them.
 
 ---
 
@@ -591,7 +599,7 @@ Timings are cumulative. Rehearse to 10:00; questions follow.
 
 > "The analysis lives in a `driftguard` package, the interface in a separate
 > `ui` package. The dashboard computes nothing — it renders what the package
-> returns. That's why all 300 tests can run headlessly, and why a figure on
+> returns. That's why all 408 tests can run headlessly, and why a figure on
 > screen can always be reproduced in three lines of Python.
 >
 > The pipeline is load, match, classify, review, measure, estimate."
@@ -764,7 +772,7 @@ fabricating them.
 ## 19. Pre-demonstration checklist
 
 - [ ] `./run.sh` starts the app without activating anything
-- [ ] **Load sample project** populates all nine sections
+- [ ] **Load sample project** populates all ten sections
 - [ ] All nine nav sections render with no error traces
 - [ ] Charts render (overview, timeline, scenarios, confusion matrix, box plots, learning curve)
 - [ ] Nested validation shows the leakage flag
@@ -773,6 +781,6 @@ fabricating them.
 - [ ] Synthetic generator produces a banner on every page
 - [ ] PDF generates and downloads
 - [ ] Methodology audit reports 8 of 8
-- [ ] `python -m pytest tests` → **300 passed**
+- [ ] `python -m pytest tests` → **408 passed**
 - [ ] No API keys, credentials or personal data in the repo
 - [ ] Browser zoom 100%, window maximised, sidebar expanded
